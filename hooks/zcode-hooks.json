@@ -1,0 +1,22 @@
+{
+  "description": "dev-workflow hooks for ZCode — the same checks as claude-hooks.json, launched through run-hook.cmd so they also run when ZCode starts hooks with cmd.exe on Windows (no sh on PATH). No-ops in projects without .wf/config.json.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" run.sh pre --json || \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" run.sh pre --json", "timeout": 15, "onError": "allow" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" run.sh post --json || \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" run.sh post --json", "timeout": 120, "onError": "allow" }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" run.sh stop --json || \"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" run.sh stop --json", "timeout": 900, "onError": "allow" }]
+      }
+    ]
+  }
+}

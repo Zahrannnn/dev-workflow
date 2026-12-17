@@ -1,0 +1,42 @@
+# Design Direction — {{PROJECT_NAME}}
+> Version 0.1 · Status: Draft · Owner: wf-project-plan
+
+## 1. Surface modes
+| Surface | Mode (Operate · Read · Persuade · Experience) | Notes |
+|---|---|---|
+Operate/Read surfaces: precision and restraint, familiar patterns. Persuade/Experience: bold, distinct POV.
+
+## 2. Personality & tone
+3–5 adjectives, voice & tone for copy, words we use / avoid.
+
+## 3. Typography
+| Role | Family | Size / line-height | Weight |
+|---|---|---|---|
+Body measure 65–75ch; clear scale steps.
+
+## 4. Colour (semantic tokens)
+| Token | Light | Dark | Use |
+|---|---|---|---|
+Contrast: text ≥ 4.5:1, large text/UI ≥ 3:1.
+
+## 5. Spacing, layout, radius, elevation
+Spacing scale, grid/breakpoints (mobile 390 · tablet 768 · desktop 1440), radius scale, elevation (border OR shadow).
+
+## 6. Components
+Library / design system in use, component inventory, states every control must have
+(default, hover, focus, active, disabled, loading, error, success).
+
+## 7. Motion
+Purpose, durations, easing; `prefers-reduced-motion` alternative.
+
+## 8. Accessibility target
+WCAG 2.2 level: {{AA}}. Keyboard, screen reader, zoom 200%, RTL (if any locale needs it).
+
+## 9. Anti-patterns (do not)
+- Nested cards; same-size icon+heading+text card grids as page structure
+- Gradient text, decorative glassmorphism, emoji as icons
+- Hard-coded colours outside tokens; modals for tasks that need no interruption
+
+## 10. References
+| Reference (URL / screenshot in 02-brainstorm) | What to take from it |
+|---|---|

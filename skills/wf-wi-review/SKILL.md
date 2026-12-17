@@ -1,0 +1,47 @@
+---
+name: wf-wi-review
+description: Step 5 of the dev-workflow. Reviews an Implemented Work Item in fresh contexts across eight dimensions — automated quality, spec conformance, code quality, UI/UX, non-functional (a11y/SEO/perf), manual-style test execution, E2E regression and light security — writing every finding to the WI's single findings.md (Source = Review) and setting Verified or Changes Requested. Use when the user says "wf-wi-review WI-nn".
+metadata:
+  version: 1.0.0
+  usage: "wf-wi-review <WI-ID> [--models \"…\"]"
+---
+
+# wf-wi-review — Step 5: multi-dimension review
+
+**Entry status:** `Implemented` (or `In Review` to resume). After fixes use `wf-wi-rejudge`, not this.
+Read: `.wf/rules/wi-preamble.md` (run it), `.wf/rules/delegation.md`, `.wf/rules/severity.md`,
+`.wf/rules/findings.md`. Roles (all **fresh context, read-only on source**): `backend-reviewer`,
+`frontend-reviewer`, `ui-judge`, `tester`, `pen-tester`.
+
+Separation of duties (P6): if this session implemented the WI and your platform has no sub-agents,
+stop and tell the user to run this command in a **new session** (or produce the reviewer prompts per
+`delegation.md` fallback).
+
+## Procedure
+1. **Preamble**; `wf.py set-status <WI> "In Review" --by wf-wi-review`.
+   Ensure `docs/specs/<WI>/findings.md` exists (`wf.py add-round` / `add-finding` create it from the
+   template). Compute the diff: `git diff <main>...wi/<WI>` (+ untracked files).
+2. **Run the dimensions** — in parallel where write sets allow (all reviewers only append findings
+   through `wf.py add-finding`, which is lock-safe). Every finding uses `"source": "Review"`.
+
+| # | Dimension | Who | What |
+|---|---|---|---|
+| R1 | Automated quality | orchestrator | `wf.py check`, `commands.static_analysis`, `commands.dependency_audit`, `commands.coverage` vs `quality.coverage_threshold`. Each failure = finding (build/test failure → Blocker). |
+| R2 | Spec conformance | BE + FE reviewer | Every AC met; API matches contract; traceability (`wf.py trace <WI> --code`); scope creep. |
+| R3 | Code quality | BE + FE reviewer | Conventions (+ Lessons), SAD boundaries, naming, duplication, error handling, logging, test quality, smell baseline. |
+| R4 | UI/UX | ui-judge | Design-direction fidelity, hierarchy, spacing, typography, states, responsiveness, copy; trivial polish allowed (logged). |
+| R5 | Non-functional | ui-judge + tester | a11y (axe, keyboard, contrast), SEO basics, perf budgets (Lighthouse/bundle, query counts). |
+| R6 | Manual-style testing | tester | Execute **all** TCs via Playwright MCP (browser) and API/CLI calls; record pass/fail + evidence in `test-cases.md` (*Last result*). |
+| R7 | Automation regression | tester | Full `e2e/` suite (all WIs' happy paths). |
+| R8 | Light security | pen-tester | Threat-model mitigations, authz on every new endpoint, validation, secrets, headers, OWASP quick pass on the changed surface. |
+
+   No UI in this WI → R4/R5 recorded as "N/A — no UI surface". Brief each role per `delegation.md`
+   (spec folder + diff only). Finding JSON for `add-finding`:
+   `{"severity","dimension","source":"Review","location","title","evidence","expected_vs_actual","suggested_fix","links":[...]}`.
+3. **Consolidate** — read `findings.md`; merge duplicates (keep the earliest ID, mark the other
+   `Resolved` with note "duplicate of …"); check each severity against `severity.md` (adjust with a
+   History note if inflated/deflated). Fill the *Review dimensions run* and *Automated quality* tables.
+4. **Verdict** — open Blocker or Major → `Changes Requested`; else → `Verified`.
+   `wf.py add-round --wi <WI> --type Review --by wf-wi-review --verdict "<verdict> @<short HEAD sha>"`
+   then `wf.py set-status <WI> "<verdict>" --by wf-wi-review --note "B<n> M<n> m<n>"`.
+5. **Close-Out**. Next: `wf-wi-fix <WI>` (Changes Requested) or `wf-wi-human-review <WI>` (Verified).

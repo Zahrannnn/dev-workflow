@@ -1,0 +1,45 @@
+---
+name: wf-impl-plan
+description: Step 2 of the dev-workflow. Builds docs/03-product/implementation-plan.md — the single Markdown plan + tracker — by deriving tasks from every FR, ordering them by dependencies and priority, and grouping them into small vertical-slice Work Items (WIs). Supports --replan after scope changes. Use after the FRD/SDD are approved or when the user says "wf-impl-plan".
+metadata:
+  version: 1.0.0
+  usage: "wf-impl-plan [--replan]"
+---
+
+# wf-impl-plan — Step 2: implementation plan (= tracker)
+
+Read: `.wf/rules/conventions-for-agents.md`, `.wf/rules/id-scheme.md`, `.wf/rules/lifecycle.md`,
+`docs/03-product/frd.md`, `docs/04-tech-specs/sdd.md`, `docs/03-product/project-overview.md` (MVP).
+Role: `doc-writer` (optional). Mission: `python .wf/scripts/wf.py mission start wf-impl-plan`.
+
+## Procedure (new plan)
+1. **Backlog** — every FR → ≥ 1 task (user story sized). Add enabling tasks: scaffolding/foundation,
+   auth, CI, seed data, shared UI shell, error handling, logging.
+2. **Relate** — tag each task with module, FRs, and type (BE / FE / FE+BE / DB / TEST / OPS).
+3. **Dependencies** — data → API → UI; shared/core → features. Reject cycles.
+4. **Vertical slices** — each WI delivers something demoable/testable end to end (schema + API + UI
+   + tests). Exception: wide mechanical refactors use expand → migrate (batches) → contract WIs.
+   Prefactoring that makes later slices easy goes first.
+5. **Priority** — MoSCoW from the FRD; Must first within dependency constraints; Won't FRs are not planned.
+6. **Group into WIs** — topological order, clustered by module (one module, max two), **3–8 tasks**,
+   one focused session each. IDs `WI-nn-<kebab-slug>`, tasks `WI-nn.Tnn`.
+7. **Validate** — no WI depends on a later WI; every non-Won't FR covered; each WI needs ≤ ~5 docs.
+8. **Present for approval before writing**: numbered WI list (title, module, depends on, what it
+   delivers end to end, FRs, task count) + Mermaid dependency graph. Ask: granularity right? blocking
+   edges right? merge/split any? Iterate until approved.
+9. **Write** `docs/03-product/implementation-plan.md` from `.wf/templates/implementation-plan.tmpl.md`:
+   front matter, Summary table, dependency graph, then one block per WI exactly in the template's
+   format (all statuses `Planned`, History row `— → Planned`). Keep the exact field labels — the
+   script parses them.
+10. `python .wf/scripts/wf.py validate` must report 0 errors. Fix and re-run until it does.
+11. Close-Out (`.wf/rules/close-out.md`). Mention that `wf-tracker` produces the xlsx view on demand.
+    Next command: `wf-wi-plan <first WI>` (specs may be written ahead for several WIs — CR1).
+
+## --replan (scope change)
+- Preserve IDs, statuses, tasks and History of existing WIs. Never renumber.
+- Only `Planned` WIs may be reordered, merged, split or removed (removed → keep the block with a
+  History note and status `Blocked` reason "descoped", or delete only if the user confirms).
+- New WIs get the next numbers (`wf.py next-id wi`); new tasks in existing `Planned` WIs get the next
+  task numbers. Pull items from the plan's `## Backlog` section into WIs where they fit.
+- Bump `version` in front matter; add a History row "replan: <summary>" to every affected WI.
+- `validate` → 0 errors, show the diff summary to the user, Close-Out.

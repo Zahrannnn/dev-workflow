@@ -1,0 +1,56 @@
+---
+name: wf-wi-plan
+description: Step 3 of the dev-workflow. Specifies one Work Item end to end — context pack, PRD (acceptance criteria, validation, API contract, data, UI states, NFRs, light threat model), tasks and test cases — then checks the Definition of Ready and sets the WI to Specified. WIs can be specified ahead of their dependencies. Use when the user says "wf-wi-plan WI-nn" or wants to spec the next work item.
+metadata:
+  version: 1.0.0
+  usage: "wf-wi-plan <WI-ID>"
+---
+
+# wf-wi-plan — Step 3: specify a Work Item
+
+**Entry status:** `Planned` (or `Specified` to revise; or `Changes Requested`/`Blocked` when a
+review escalated a spec gap — then revise only the affected parts and keep IDs).
+Dependencies do **not** need to be Done (CR1) — you may plan ahead.
+
+Read: `.wf/rules/wi-preamble.md` (run it), `.wf/rules/conventions-for-agents.md`,
+`.wf/rules/id-scheme.md`, `.wf/rules/delegation.md`. Roles: `doc-writer` (PRD, tasks, context),
+`tester` (test cases).
+
+## Procedure — Specify → Clarify → Plan → Tasks → Test → Analyze
+1. **Preamble** (`wi-preamble.md`). Specs are committed on the main branch.
+   Run `python .wf/scripts/wf.py scaffold-spec <WI>` to create the spec files from templates.
+2. **Context pack** → `docs/specs/<WI>/context.md`: only the FRD sections (FRs, roles rows,
+   validation rows), SDD parts, conventions files, related ADRs, existing code paths and
+   dependency-WI contracts this WI needs (≤ ~5 docs), plus an explicit **Do NOT load** list.
+   Then load only those.
+3. **Dependencies (CR1).** For each WI in *Depends on*: if Done → read its as-built contract
+   (SDD/API spec/code); if specified but not Done → read its PRD contract; if only Planned → write
+   the interface you assume in PRD § *Dependency assumptions* (marked "verify at implement start").
+4. **Specify (PRD)** — doc-writer fills `prd.md` from the template: goal, scope / out-of-scope, user
+   stories, **acceptance criteria** `AC-WInn-nn` in Given/When/Then (every FR ≥ 1 AC), attribute
+   validation (every input), business rules, roles & permissions, error handling, **UI** (states:
+   empty, loading, error, success, permission-denied; UX notes — see step 4a), **API contract**,
+   data & migrations, **NFRs** from the NFRD (perf budget, a11y, SEO, logging, i18n, privacy),
+   **light threat model** (STRIDE on new surfaces: assets, entry points, threats, mitigations),
+   risks, traceability matrix.
+   4a. **Shape the UI (if any)** against `design-direction.md`: job & audience, primary action,
+   hierarchy, layout & responsiveness, realistic content ranges (min/typical/max), states and
+   transitions, copy. Intent, not CSS. Do not invent a new visual direction.
+5. **Clarify** — list ambiguities. Ask the user ≤ 5 questions with recommended answers, or record
+   each as an assumption with owner + default in PRD § Open questions.
+6. **Plan & tasks** — `tasks.md`: per task the approach (layers, files, patterns), order, TC IDs it
+   makes pass, done criteria. Keep the task list in sync with the plan's task table (add/rename via
+   the plan; new task IDs from `wf.py next-id task --wi <WI>`). If an approach is non-trivial, score
+   options with `docs/01-methodology/compare-approach.md` and record an ADR.
+7. **Test cases** — tester fills `test-cases.md`: positive, negative, edge, boundary, security
+   (authz per role, IDOR, injection, rate limit), a11y, UI states; each with ID `TC-WInn-nnn`, linked
+   AC/FR/task, level (unit / integration / e2e / manual), preconditions, steps, data, expected.
+   Happy paths → `docs/03-product/automation-test-cases.md` as `E2E-nnn` (`wf.py next-id e2e`).
+8. **Analyze (consistency)** — `python .wf/scripts/wf.py trace <WI>` must report 0 gaps: every FR →
+   task → AC → TC; no task without FR; no conflict with SAD/NFRD/conventions (else ADR).
+9. **DoR gate** — `python .wf/scripts/wf.py gate dor <WI>` (automated) + every judgement item of
+   `.wf/checklists/dor.md`. Pass → `wf.py set-status <WI> Specified --by wf-wi-plan --note "DoR passed"`.
+   Fail → list the gaps; status unchanged.
+10. **Close-Out** (`.wf/rules/close-out.md`); commit `docs(<module>): specify <WI> [<WI>]`.
+    Next: `wf-wi-implement <WI>` if all dependencies are Done, otherwise `wf-wi-plan <next WI>`
+    or work on the dependencies first.
