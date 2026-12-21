@@ -1049,10 +1049,46 @@ def cmd_add_round(a):
     print(f"round {len(rounds) + 1} ({a.type}) recorded — open B/M/m {oc['Blocker']}/{oc['Major']}/{oc['Minor']}")
 
 
+def _mission_events_path():
+    return ROOT / ".wf" / "state" / "missions.jsonl"
+
+
+def _append_mission_event(ev: dict) -> None:
+    p = _mission_events_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p, "a", encoding="utf-8") as f:
+        f.write(json.dumps(ev) + "\n")
+
+
+def _mission_next_id() -> str:
+    p = _mission_events_path()
+    n = 0
+    if p.exists():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            try:
+                n = max(n, int(json.loads(line).get("mission", "M-000")[2:]))
+            except (ValueError, TypeError):
+                pass
+    return f"M-{n + 1:03d}"
+
+
 def cmd_mission(a):
     st = ROOT / ".wf" / "state"
     f = st / "active.json"
     if a.action == "start":
+        if f.exists():
+            try:
+                cur = json.loads(f.read_text(encoding="utf-8"))
+            except Exception:
+                cur = {}
+            if a.force:
+                _append_mission_event({"mission": cur.get("mission"), "event": "abandoned",
+                                       "at": _dt.datetime.now().isoformat(timespec="seconds")})
+                print(f"mission {cur.get('mission')} abandoned (logged)")
+            else:
+                die(f"mission {cur.get('mission')} ({cur.get('skill')} {cur.get('wi') or ''}) is still active "
+                    f"since {cur.get('started')}. Run 'mission end' first, or 'mission start --force' to abandon "
+                    "it (logged) — one active mission per workspace (GAP-08).")
         st.mkdir(parents=True, exist_ok=True)
         models = {}
         if a.models:
@@ -1060,11 +1096,60 @@ def cmd_mission(a):
                 if "=" in part:
                     k, v = part.split("=", 1)
                     models[k.strip()] = v.strip()
-        data = {"skill": a.skill, "wi": a.wi, "models": models, "started": _dt.datetime.now().isoformat(timespec="seconds")}
+        data = {"mission": _mission_next_id(), "skill": a.skill, "wi": a.wi, "owner": a.owner,
+                "models": models, "budget_calls": int(a.budget or 0), "calls": 0, "checkpoints": [],
+                "started": _dt.datetime.now().isoformat(timespec="seconds")}
         f.write_text(json.dumps(data, indent=2), encoding="utf-8")
-        print(f"mission started: {a.skill} {a.wi or ''} models={models or 'session default'}")
+        _append_mission_event({"mission": data["mission"], "event": "started", "skill": a.skill,
+                               "wi": a.wi, "owner": a.owner, "at": data["started"]})
+        budget = f" budget={a.budget} calls" if a.budget else ""
+        print(f"mission started: {data['mission']} {a.skill} {a.wi or ''} owner={a.owner} "
+              f"models={models or 'session default'}{budget}")
+    elif a.action == "checkpoint":
+        if not f.exists():
+            die("no active mission to checkpoint — run 'mission start' first")
+        data = json.loads(f.read_text(encoding="utf-8"))
+        data["calls"] = int(data.get("calls", 0)) + 1
+        cp = {"step": a.label, "status": a.status, "detail": a.detail or "", "call": data["calls"],
+              "at": _dt.datetime.now().isoformat(timespec="seconds")}
+        data.setdefault("checkpoints", []).append(cp)
+        _append_mission_event({"mission": data.get("mission"), "event": "checkpoint", **cp})
+        f.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        budget = int(data.get("budget_calls", 0) or 0)
+        if budget and data["calls"] > budget:
+            print(f"WARNING budget exceeded: {data['calls']}/{budget} calls — stop and re-plan (cost governance)")
+        if a.status == "failed":
+            print(f"checkpoint FAILED: {a.label} — recorded (retry={a.retry}). Resume with: mission recover")
+        else:
+            suffix = f"/{budget}" if budget else ""
+            print(f"checkpoint ok: {a.label} (call {data['calls']}{suffix})")
+    elif a.action == "recover":
+        if not f.exists():
+            die("no active mission to recover")
+        data = json.loads(f.read_text(encoding="utf-8"))
+        cps = data.get("checkpoints", [])
+        print(f"mission {data.get('mission')} — {data.get('skill')} {data.get('wi') or ''} "
+              f"(started {data.get('started')}, owner {data.get('owner')})")
+        if cps:
+            print("recorded steps:")
+            for cp in cps:
+                detail = f" — {cp['detail']}" if cp.get("detail") else ""
+                print(f"  - {cp['step']} [{cp['status']}] at {cp['at']}{detail}")
+            ok_steps = [cp["step"] for cp in cps if cp["status"] == "ok"]
+            print(f"resume AFTER '{ok_steps[-1] if ok_steps else 'mission start'}'; gates are idempotent — "
+                  "re-run them before advancing status")
+            if data.get("wi"):
+                print(f"  python .wf/scripts/wf.py gate dor {data['wi']}   (or: gate dod {data['wi']})")
+        else:
+            print("no checkpoints recorded — restart from the mission's first step")
+        failed = [cp["step"] for cp in cps if cp["status"] == "failed"]
+        if failed:
+            print(f"open failures: {', '.join(failed)} — classify each: retry / reassign / escalate")
     elif a.action == "end":
         if f.exists():
+            data = json.loads(f.read_text(encoding="utf-8"))
+            _append_mission_event({"mission": data.get("mission"), "event": "ended",
+                                   "at": _dt.datetime.now().isoformat(timespec="seconds")})
             f.unlink()
         print("mission ended")
     else:
@@ -1287,7 +1372,7 @@ def main(argv=None):
     p = sp.add_parser("add-finding"); p.add_argument("--wi", required=True); p.add_argument("--json", required=True); p.set_defaults(fn=cmd_add_finding)
     p = sp.add_parser("update-finding"); p.add_argument("id"); p.add_argument("--status", required=True); p.add_argument("--by", required=True); p.add_argument("--note", default=""); p.set_defaults(fn=cmd_update_finding)
     p = sp.add_parser("add-round"); p.add_argument("--wi", required=True); p.add_argument("--type", required=True); p.add_argument("--by", required=True); p.add_argument("--verdict", required=True); p.set_defaults(fn=cmd_add_round)
-    p = sp.add_parser("mission"); p.add_argument("action", choices=["start", "end", "show"]); p.add_argument("skill", nargs="?"); p.add_argument("wi", nargs="?"); p.add_argument("--models", default=""); p.set_defaults(fn=cmd_mission)
+    p = sp.add_parser("mission"); p.add_argument("action", choices=["start", "end", "show", "checkpoint", "recover"]); p.add_argument("skill", nargs="?"); p.add_argument("wi", nargs="?"); p.add_argument("--models", default=""); p.add_argument("--owner", default=os.environ.get("USERNAME") or os.environ.get("USER") or "unknown"); p.add_argument("--budget", type=int, default=0, help="max agent calls before a cost warning"); p.add_argument("--force", action="store_true"); p.add_argument("--label", default="", help="checkpoint: step name"); p.add_argument("--status", default="ok", choices=["ok", "failed"]); p.add_argument("--detail", default=""); p.add_argument("--retry", type=int, default=1); p.set_defaults(fn=cmd_mission)
     p = sp.add_parser("tracker"); p.add_argument("--out"); p.set_defaults(fn=cmd_tracker)
     p = sp.add_parser("agents"); p.add_argument("--tool", required=True, choices=["claude", "opencode", "copilot", "all"]); p.add_argument("--dest"); p.set_defaults(fn=cmd_agents)
     p = sp.add_parser("vendor"); p.add_argument("--source", required=True); p.add_argument("--targets", default="agents"); p.add_argument("--dest"); p.set_defaults(fn=cmd_vendor)
