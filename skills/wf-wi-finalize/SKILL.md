@@ -32,6 +32,10 @@ Read: `.wf/rules/wi-preamble.md` (run it), `.wf/rules/docs-policy.md`, `.wf/rule
    (`- **L-nn** (<date>, from RV-… in WI-…, WI-…): <rule>. Check: <how to verify>.`). Critical ones
    (security, data loss) also go to `AGENTS.md` § Critical lessons. Lessons are the only allowed
    edit to conventions without an ADR.
+   **Human patterns (assistant rule):** run `python .wf/scripts/decisions.py patterns` — when the
+   human has made the same call ≥ `quality.human_pattern_threshold` times (default 3), PROPOSE
+   to a convention lesson (wording: "the human consistently chooses X for Y —
+   confirm to promote"). The kit accumulates the engineer's judgment; it never auto-writes it.
 6. **Commit on the branch** — `docs(<module>): finalize <WI> [<WI>]`.
 7. **Direct merge (D6)** into `git.main_branch`:
    `git switch <main>` → `git merge --squash wi/<WI>` (or `--no-ff` if `git.squash` is false) →

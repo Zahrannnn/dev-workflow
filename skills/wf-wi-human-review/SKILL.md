@@ -24,7 +24,9 @@ their decision. Read: `.wf/rules/wi-preamble.md` (run it), `.wf/rules/findings.m
    - ADRs made in this WI.
 3. **Ask for the verdict** (one message, clear options):
    - **Approve** — plus a decision per `Won't Fix?` item (approve → `Won't Fix`; reject → `Open`)
-     and optionally which Minor findings must be fixed now.
+     and optionally which Minor findings must be fixed now. Each Won't Fix verdict is a judgment
+     sample: `python .wf/scripts/decisions.py wont-fix --wi <WI> --finding <ID> --verdict
+     <approved|rejected> --note "<their words>"` (the kit learns the human's bar over time).
    - **Request changes** — the human's notes; for each, agree the severity with them.
    Never assume approval; wait for the human's explicit answer.
 4. **Record**

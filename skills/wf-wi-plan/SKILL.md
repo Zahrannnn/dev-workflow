@@ -40,8 +40,12 @@ Read: `.wf/rules/wi-preamble.md` (run it), `.wf/rules/conventions-for-agents.md`
    each as an assumption with owner + default in PRD § Open questions.
 6. **Plan & tasks** — `tasks.md`: per task the approach (layers, files, patterns), order, TC IDs it
    makes pass, done criteria. Keep the task list in sync with the plan's task table (add/rename via
-   the plan; new task IDs from `wf.py next-id task --wi <WI>`). If an approach is non-trivial, score
-   options with `docs/01-methodology/compare-approach.md` and record an ADR.
+      the plan; new task IDs from `wf.py next-id task --wi <WI>`). If an approach is non-trivial, score
+      options with `docs/01-methodology/compare-approach.md`, present the top 2–3 with tradeoffs to
+      the human BEFORE writing the spec around one, and record the outcome:
+      `python .wf/scripts/decisions.py record --wi <WI> --question "<the fork>" --options "a|b|c"
+      --chosen <pick> --rationale "<tradeoff in one line>" --by wf-wi-plan [--human]`.
+      Then the ADR (assistant rule: the human picks at forks; you document, they decide).
 7. **Test cases** — tester fills `test-cases.md`: positive, negative, edge, boundary, security
    (authz per role, IDOR, injection, rate limit), a11y, UI states; each with ID `TC-WInn-nnn`, linked
    AC/FR/task, level (unit / integration / e2e / manual), preconditions, steps, data, expected.
