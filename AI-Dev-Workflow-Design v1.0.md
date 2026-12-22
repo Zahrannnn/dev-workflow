@@ -130,7 +130,8 @@ Utility: /wf-status  (show tracker, next WI, blockers)   /wf-adr  (record a deci
     │       ├── test-cases.md
     │       ├── threat-model.md     # (light) — may be a PRD section for small WIs
     │       ├── review-report.md
-        │       └── human-review.md
+    │       ├── findings.md (same file).md
+    │       └── human-review.md
     └── 06-reviews/
         └── project-review-<date>.md
 ```

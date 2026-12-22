@@ -140,7 +140,23 @@ class T2Scripts(Project):
         self.assertIn("must look like WI-03.Tnn", self.wf("validate", ok=False).stdout)
 
     def test_cr1_specify_ahead_but_implement_needs_deps_done(self):
-        self.wf("set-status", "WI-03", "Specified", "--by", "t")
+        # Specified now requires a DoR-passing spec (PR: evidence-enforced transitions),
+        # but per CR1 you can still specify AHEAD of dependencies being Done.
+        self.wf("scaffold-spec", "WI-03")
+        d = self.tmp / "docs/specs/WI-03-notes-crud"
+        (d / "context.md").write_text("# Context\n## Load\n- prd.md\n## Do NOT load\n- brainstorm\n", encoding="utf-8")
+        (d / "prd.md").write_text(
+            "# PRD\n## Acceptance criteria\n| AC ID | Given | When | Then | FR |\n|---|---|---|---|---|\n"
+            "| AC-WI03-01 | g | w | t | FR-NOTE-001 |\n"
+            "## Attribute validation\ntitle\n## Threat model\nx\n## Dependency assumptions\nWI-02 contract assumed\n## Risks\nx\n",
+            encoding="utf-8")
+        (d / "tasks.md").write_text("WI-03.T01 FR-NOTE-001\n", encoding="utf-8")
+        (d / "test-cases.md").write_text(
+            "| TC ID | Title | Type | Level | Task | AC / FR | Automated in |\n|---|---|---|---|---|---|---|\n"
+            "| TC-WI03-001 | ok | positive | unit | WI-03.T01 | AC-WI03-01 FR-NOTE-001 | |\n"
+            "| TC-WI03-002 | bad | negative | unit | WI-03.T01 | AC-WI03-01 FR-NOTE-001 | |\n",
+            encoding="utf-8")
+        self.wf("set-status", "WI-03", "Specified", "--by", "t")  # deps NOT Done — allowed (CR1)
         r = self.wf("set-status", "WI-03", "In Progress", "--by", "t", ok=False)
         self.assertIn("dependency gate failed", r.stderr)
         self.assertIn("WI-02", r.stderr)
