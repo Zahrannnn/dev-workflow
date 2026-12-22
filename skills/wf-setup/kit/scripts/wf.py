@@ -746,9 +746,17 @@ def cmd_trace(a):
 
 
 def run_checks(only=None, quiet=False) -> bool:
+    """Run configured project commands. Fails when nothing was actually run
+    (no configured command matched): 'never tested' is not success."""
     cmds = CFG.get("commands", {})
     order = only or ["lint", "typecheck", "test_unit", "test_integration", "build"]
+    known = set(cmds) | {"lint", "typecheck", "test_unit", "test_integration", "build"}
+    unknown = [x for x in order if x not in known]
+    if unknown:
+        print(f"FAIL unknown check name(s): {', '.join(unknown)} — expected one of: {', '.join(sorted(known))}")
+        return False
     ok = True
+    ran = 0
     for k in order:
         c = cmds.get(k, "")
         if not c:
@@ -762,7 +770,11 @@ def run_checks(only=None, quiet=False) -> bool:
             if quiet:
                 print((r.stdout or "")[-3000:] + (r.stderr or "")[-3000:])
         else:
+            ran += 1
             print(f"PASS {k}")
+    if ran == 0:
+        print("FAIL no check was executed — configure commands in .wf/config.json before trusting a green gate")
+        return False
     return ok
 
 
@@ -814,6 +826,21 @@ def cmd_gate(a):
             problems.append("human-review.md has no recorded 'Decision: Approve'")
         gaps, _ = trace(wi.id, code=True, quiet=True)
         problems += [f"trace: {g}" for g in gaps]
+        # P0 gaps: review evidence, revision-bound approval, executed test results
+        import evidence as _ev
+        rev = _ev.revision_of(ROOT)
+        if rev:
+            problems += _ev.review_errors(ROOT, d, rev)
+            if not _ev.approved(read(d / "human-review.md"), rev):
+                problems.append("human-review.md has no explicit, revision-bound 'Decision: Approve'")
+            r = subprocess.run([sys.executable, str(Path(__file__).parent / "results.py"), "validate",
+                                str(d), "--revision", rev],
+                               capture_output=True, text=True)
+            if r.returncode != 0:
+                problems.append("test results evidence rejected: " + "; ".join(
+                    l for l in r.stdout.splitlines() if l.startswith("FAIL")))
+        else:
+            print("NOTE not a git repo — revision-bound evidence checks skipped")
         if a.run and not run_checks(None, quiet=True):
             problems.append("project checks failed (see output above)")
     for p in problems:
@@ -852,11 +879,27 @@ def cmd_set_status(a):
             unmet = [d for d in wi.deps if (plan.resolve_dep(d) is None or plan.resolve_dep(d).status != "Done")]
             if unmet:
                 die(f"{wi.id}: dependency gate failed — not Done: {', '.join(unmet)}")
+        if new in ("Specified", "Done") and not a.force:
+            # Evidence-enforced transitions: never trust a status claim without a gate run.
+            # Implemented/Verified/Human Approved stay transition-gated (their evidence lives in
+            # review.json/results.json, checked at DoD and by the rejudge/human-review skills).
+            if new == "Specified":
+                r = subprocess.run([sys.executable, str(Path(__file__).parent / "wf.py"), "gate", "dor", wi.id],
+                                   cwd=ROOT, capture_output=True, text=True)
+                if r.returncode != 0:
+                    die(f"{wi.id}: set-status {new} refused — DoR gate failed for this revision:\n"
+                        + "\n".join(l for l in r.stdout.splitlines() if l.startswith("FAIL")))
+            elif new == "Done":
+                r = subprocess.run([sys.executable, str(Path(__file__).parent / "wf.py"), "gate", "dod", wi.id],
+                                   cwd=ROOT, capture_output=True, text=True)
+                if r.returncode != 0:
+                    die(f"{wi.id}: set-status {new} refused — DoD gate failed for this revision:\n"
+                        + "\n".join(l for l in r.stdout.splitlines() if l.startswith("FAIL")))
         plan.set_field(wi, "Status", new)
         plan.set_summary(wi, "Status", new)
         plan.parse()
         wi = plan.get(wi.id)
-        note = (a.note or "") + (" [forced]" if a.force and new not in allowed else "")
+        note = (a.note or "") + (f" [forced: {a.why or 'no reason given'}]" if a.force and new not in allowed else "")
         plan.add_history(wi, f"{cur} → {new}", a.by, note)
         plan.save()
     print(f"{wi.id}: {cur} → {new}")
@@ -1280,7 +1323,7 @@ def main(argv=None):
     p = sp.add_parser("gate"); p.add_argument("gate", choices=["dor", "dod"]); p.add_argument("wi"); p.add_argument("--run", action="store_true"); p.set_defaults(fn=cmd_gate)
     p = sp.add_parser("check"); p.add_argument("--only"); p.add_argument("--quiet", action="store_true"); p.set_defaults(fn=cmd_check)
     p = sp.add_parser("next-id"); p.add_argument("kind"); p.add_argument("--wi"); p.add_argument("--module"); p.add_argument("--cat"); p.add_argument("--count", type=int, default=1); p.set_defaults(fn=cmd_next_id)
-    p = sp.add_parser("set-status"); p.add_argument("wi"); p.add_argument("status"); p.add_argument("--by", required=True); p.add_argument("--note", default=""); p.add_argument("--force", action="store_true"); p.set_defaults(fn=cmd_set_status)
+    p = sp.add_parser("set-status"); p.add_argument("wi"); p.add_argument("status"); p.add_argument("--by", required=True); p.add_argument("--note", default=""); p.add_argument("--force", action="store_true"); p.add_argument("--why", default="", help="mandatory reason when --force is used to bypass a gate"); p.set_defaults(fn=cmd_set_status)
     p = sp.add_parser("task-status"); p.add_argument("task"); p.add_argument("status"); p.set_defaults(fn=cmd_task_status)
     p = sp.add_parser("sync"); p.add_argument("wi", nargs="?"); p.add_argument("--all", action="store_true"); p.set_defaults(fn=cmd_sync)
     p = sp.add_parser("scaffold-spec"); p.add_argument("wi"); p.set_defaults(fn=cmd_scaffold_spec)
