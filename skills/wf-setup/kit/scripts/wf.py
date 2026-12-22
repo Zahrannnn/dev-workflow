@@ -812,8 +812,22 @@ def cmd_gate(a):
         hr = read(d / "human-review.md")
         if not re.search(r"\*\*Decision:\*\*\s*Approve\b", hr):
             problems.append("human-review.md has no recorded 'Decision: Approve'")
+        if not re.search(r"\*\*Decision:\*\*\s*Approve\b[\s\S]*Q-WI\d+-", hr) and "comprehension" in hr.lower():
+            problems.append("human-review.md comprehension questions present but Decision came before answers — record answers before approving")
         gaps, _ = trace(wi.id, code=True, quiet=True)
         problems += [f"trace: {g}" for g in gaps]
+        try:
+            import evidence as _ev
+            problems += [f"evidence: {p}" for p in _ev.tamper_check(ROOT, wi.id, CFG.get("paths", {}).get("test_globs") or ["**/*.test.*", "**/*.spec.*", "**/test_*.py", "**/tests/**/*.*"])]
+            problems += [f"evidence: {p}" for p in _ev.check_budget(ROOT, wi.id, CFG.get("git", {}).get("main_branch", "main"), CFG.get("quality", {}).get("review_budget_max_lines", 10**9))]
+            thr = (CFG.get("quality", {}) or {}).get("mutation_threshold")
+            mut = _ev.load_results(ROOT).get(wi.id, {}).get("mutation")
+            if thr is not None and mut is None:
+                problems.append(f"no mutation record for {wi.id} — run evidence.py mutation-run")
+            elif thr is not None and ((mut.get("score") or 0) * 100 < thr):
+                problems.append(f"evidence: mutation score {mut.get('score')} < threshold {thr} — tests do not catch broken code")
+        except ImportError:
+            print("NOTE evidence.py not present — tamper/mutation/budget checks skipped")
         if a.run and not run_checks(None, quiet=True):
             problems.append("project checks failed (see output above)")
     for p in problems:
