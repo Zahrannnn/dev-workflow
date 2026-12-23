@@ -8,6 +8,18 @@ traceability, and no dependency on external skills (only optional MCP servers).
 It ships as a plugin for **Claude Code** and **ZCode**, *and* as plain **Agent Skills** + a project kit,
 so it works with any AI coding tool and can be shared with a team (CR4).
 
+## Workflow diagrams
+
+[Download the editable draw.io file](docs/diagrams/dev-workflow.drawio?raw=true) · [Jump to commands](#commands)
+
+### Project lifecycle
+
+![From setup and planning through work items to the release review. A NO-GO sends corrective work back through the cycle.](docs/diagrams/project-lifecycle.png)
+
+### Work item cycle
+
+![Each work item moves from specification and test-first implementation to independent review and human approval. Requested changes return for fixes and a fresh review before merge.](docs/diagrams/work-item-cycle.png)
+
 ## Commands
 | Step | Command | Output | Status after |
 |---|---|---|---|
