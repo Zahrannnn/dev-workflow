@@ -27,7 +27,9 @@ their decision. Read: `.wf/rules/wi-preamble.md` (run it), `.wf/rules/findings.m
      rejected alternative, risk surface) IN THEIR OWN WORDS before any Approve. An approver who
      cannot state the mechanism was never a reviewer — record their answers in the pack.
    - **Approve** — plus a decision per `Won't Fix?` item (approve → `Won't Fix`; reject → `Open`)
-     and optionally which Minor findings must be fixed now.
+     and optionally which Minor findings must be fixed now. Each Won't Fix verdict is a judgment
+     sample: `python .wf/scripts/decisions.py wont-fix --wi <WI> --finding <ID> --verdict
+     <approved|rejected> --note "<their words>"` (the kit learns the human's bar over time).
    - **Request changes** — the human's notes; for each, agree the severity with them.
    Never assume approval; wait for the human's explicit answer.
 4. **Record**

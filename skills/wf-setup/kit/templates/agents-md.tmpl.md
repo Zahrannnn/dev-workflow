@@ -42,6 +42,15 @@ This project uses the **dev-workflow** (kit in `.wf/`, methodology in
    `feat(auth): login form [WI-03.T02]`; tests carry their `TC-` ID.
 9. **Human in the loop.** Nothing becomes `Done` without recorded human approval.
 10. **Close-out.** Every workflow command ends with `.wf/rules/close-out.md`.
+11. **Human-invoked, never agent-chained (assistant rule).** The `wf-*` skills are invoked BY
+    the human (or by the orchestrator following an explicit human instruction) — one step per
+    invocation. NEVER auto-trigger the next workflow step: the moment `wf-wi-implement` chains
+    into `wf-wi-review` which chains into review prep, the human is managing an assembly line
+    instead of engineering. Each skill ENDS by *suggesting* the next command — it does not run it.
+12. **Decisions leave a why.** Any non-obvious choice made on the human's behalf is recorded:
+    `python .wf/scripts/decisions.py record --wi <WI> --question "<q>" --options "a|b" --chosen <c>
+    --rationale "<why>" --by <skill>`. Run `wf-status` to see the brief: what was decided, and
+    which agent-made decisions NEEDS YOU. The workflow assists; it does not replace.
 
 ## Workflow commands
 Commands are Agent Skills named `wf-*`. If your tool supports skills they are invoked as
