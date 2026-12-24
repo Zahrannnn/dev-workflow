@@ -515,6 +515,13 @@ def cmd_show(a):
 
 
 def cmd_status(a):
+    try:
+        import decisions as _dec
+        for line in _dec.brief(ROOT):
+            print(line)
+        print()
+    except Exception:
+        pass
     plan = Plan()
     counts = {s: 0 for s in STATUSES}
     for wi in plan.items:
