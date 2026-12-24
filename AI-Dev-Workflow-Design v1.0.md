@@ -79,7 +79,7 @@ Utility: /wf-status  (show tracker, next WI, blockers)   /wf-adr  (record a deci
 | 4 | `/wf-wi-implement` | WI | Source code + tests | `Implemented` |
 | 5 | `/wf-wi-review` | WI | `review-report.md` | `In Review` → `Changes Requested` or `Verified` |
 | 6 | `/wf-wi-fix` | WI | Fixes mapped to finding IDs | `Fixed` |
-| 7 | `/wf-wi-rejudge` | WI | `findings.md (source=rejudge N)` | `Verified` or `Changes Requested` |
+| 7 | `/wf-wi-rejudge` | WI | `findings.md (updated, same file).md` | `Verified` or `Changes Requested` |
 | 8 | `/wf-wi-human-review` | WI | `human-review.md` checklist + your verdict | `Human Approved` |
 | 9 | `/wf-wi-finalize` | WI | Commit/PR, changelog, docs, lessons | `Done` |
 | 10 | `/wf-project-review` | Project | `project-review-report.md` | Release ready / not |
@@ -130,7 +130,7 @@ Utility: /wf-status  (show tracker, next WI, blockers)   /wf-adr  (record a deci
     │       ├── test-cases.md
     │       ├── threat-model.md     # (light) — may be a PRD section for small WIs
     │       ├── review-report.md
-    │       ├── findings.md (source=Review)
+    │       ├── findings.md (same file).md
     │       └── human-review.md
     └── 06-reviews/
         └── project-review-<date>.md
@@ -469,7 +469,7 @@ Sheets: **Dashboard** (counts per status, % done, blockers), **Work Items**, **T
 |---|---|
 | **Trigger** | WI is `Fixed` |
 | **Call** | `/wf-wi-rejudge WI-03` |
-| **Outputs** | `findings.md (source=rejudge N)` |
+| **Outputs** | `findings.md (updated, same file).md` |
 | **Agents** | Reviewers (fresh context, never the fixer) |
 
 **Procedure**
@@ -722,7 +722,7 @@ D6: For now we can make it as direct merge
 D7: Yes, mainly from them
 D8: For now, I need to select it by myself before each mission 
 CR1: for DOR, i need to change 'All dependency WIs are Done' this point so i can plan the working items ahead with any blcoking, but we can make such check when we implement the working item that all dependancies are done
-CR2: I think, it's typo here "Spec:  docs/specs/WI-03-auth-login/" that you wrote the numbered-folder name for the specs directory (now docs/specs), and that is the folder that conatins all specs, so we don't need to add 05
-CR3: for rejusge, i don't need to generate new file findings.md (source=rejudge N), i need one file for all findings came form review and rejudge as single source of findings per spec, but we can give flag for each finding represnt the source, for example review, rejudge 1, rejudge 2, 
+CR2: I think, it's typo here "Spec:  docs/specs/WI-03-auth-login/" that you write specs, and that is the folder that conatins all specs, so we don't need to add 05
+CR3: for rejusge, i don't need to generate new file findings.md (updated, same file).md, i need one file for all findings came form review and rejudge as single source of findings per spec, but we can give flag for each finding represnt the source, for example review, rejudge 1, rejudge 2, 
 CR4: I need this workflow to work with all AI agent, Platforms, tools, and also i need it to be protable so i can share it with my team
 
