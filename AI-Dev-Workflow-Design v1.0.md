@@ -77,9 +77,9 @@ Utility: /wf-status  (show tracker, next WI, blockers)   /wf-adr  (record a deci
 | 2 | `/wf-impl-plan` | Project | `implementation-plan.md` (+ xlsx view) | All WIs `Planned` |
 | 3 | `/wf-wi-plan` | WI | Spec folder (PRD, test cases, context pack, tasks) | `Specified` |
 | 4 | `/wf-wi-implement` | WI | Source code + tests | `Implemented` |
-| 5 | `/wf-wi-review` | WI | `review-report.md` | `In Review` → `Changes Requested` or `Verified` |
+| 5 | `/wf-wi-review` | WI | `findings.md` (Source = Review) | `In Review` → `Changes Requested` or `Verified` |
 | 6 | `/wf-wi-fix` | WI | Fixes mapped to finding IDs | `Fixed` |
-| 7 | `/wf-wi-rejudge` | WI | `rejudge-report-rN.md` | `Verified` or `Changes Requested` |
+| 7 | `/wf-wi-rejudge` | WI | Same `findings.md` (Source = Rejudge-N) | `Verified` or `Changes Requested` |
 | 8 | `/wf-wi-human-review` | WI | `human-review.md` checklist + your verdict | `Human Approved` |
 | 9 | `/wf-wi-finalize` | WI | Commit/PR, changelog, docs, lessons | `Done` |
 | 10 | `/wf-project-review` | Project | `project-review-report.md` | Release ready / not |
@@ -122,17 +122,16 @@ Utility: /wf-status  (show tracker, next WI, blockers)   /wf-adr  (record a deci
     │   ├── sdd.md                  # VARIABLE: ERD, UML, data flows for this project
     │   └── adr/
     │       └── ADR-0001-<slug>.md
-    ├── 05-specs/
+    ├── specs/
     │   └── WI-03-auth-login/       # One folder per Work Item
     │       ├── context.md          # Context pack: what to load (and what NOT to)
     │       ├── prd.md
     │       ├── tasks.md
     │       ├── test-cases.md
     │       ├── threat-model.md     # (light) — may be a PRD section for small WIs
-    │       ├── review-report.md
-    │       ├── rejudge-report-r1.md
+    │       ├── findings.md         # Single findings file: Review, Fix, Rejudge-N rounds
     │       └── human-review.md
-    └── 06-reviews/
+    └── reviews/
         └── project-review-<date>.md
 ```
 
@@ -277,7 +276,7 @@ updated: 2026-12-16
 - **Goal:** Users can sign in, stay signed in, and sign out securely.
 - **Module:** AUTH · **Priority:** Must · **Depends on:** WI-01, WI-02
 - **FRs:** FR-AUTH-001, FR-AUTH-002, FR-AUTH-003
-- **Spec:** docs/05-specs/WI-03-auth-login/  
+- **Spec:** docs/specs/WI-03-auth-login/
 - **Status:** Specified · **Branch:** wi/WI-03-auth-login
 - **Review rounds:** 0 · **Open findings:** B0 / M0 / m0
 
@@ -314,7 +313,7 @@ Sheets: **Dashboard** (counts per status, % done, blockers), **Work Items**, **T
 
 1. Parse `WI-ID`; load its block from `implementation-plan.md`.
 2. Verify the expected entry status (e.g., `/wf-wi-implement` requires `Specified`). If wrong → stop and say which command to run.
-3. Load `docs/05-specs/<WI-ID>/context.md` and **only** the docs it lists.
+3. Load `docs/specs/<WI-ID>/context.md` and **only** the docs it lists.
 4. Check out / create branch `wi/<WI-ID>`.
 
 ---
@@ -469,7 +468,7 @@ Sheets: **Dashboard** (counts per status, % done, blockers), **Work Items**, **T
 |---|---|
 | **Trigger** | WI is `Fixed` |
 | **Call** | `/wf-wi-rejudge WI-03` |
-| **Outputs** | `rejudge-report-rN.md` |
+| **Outputs** | Same `findings.md` (Source = Rejudge-N) |
 | **Agents** | Reviewers (fresh context, never the fixer) |
 
 **Procedure**
@@ -598,7 +597,7 @@ All shipped in `templates/` inside the plugin and referenced by skills.
 | `test-cases.tmpl.md`, `automation-test-cases.tmpl.md` | wi-plan |
 | `threat-model.tmpl.md` | wi-plan, project-review |
 | `adr.tmpl.md` (MADR-style) | all |
-| `review-report.tmpl.md`, `rejudge-report.tmpl.md` | wi-review, wi-rejudge |
+| `findings.tmpl.md` | wi-review, wi-rejudge |
 | `human-review.tmpl.md` | wi-human-review |
 | `project-review.tmpl.md` | project-review |
 | `changelog-entry.tmpl.md` | wi-finalize |
@@ -722,7 +721,7 @@ D6: For now we can make it as direct merge
 D7: Yes, mainly from them
 D8: For now, I need to select it by myself before each mission 
 CR1: for DOR, i need to change 'All dependency WIs are Done' this point so i can plan the working items ahead with any blcoking, but we can make such check when we implement the working item that all dependancies are done
-CR2: I think, it's typo here "Spec:  docs/05-specs/WI-03-auth-login/" that you write 05-specs, and that is the folder that conatins all specs, so we don't need to add 05
-CR3: for rejusge, i don't need to generate new file rejudge-report-rN.md, i need one file for all findings came form review and rejudge as single source of findings per spec, but we can give flag for each finding represnt the source, for example review, rejudge 1, rejudge 2, 
+CR2: the spec folder is `docs/specs/` (no numeric prefix) — folder names should not be order-fragments; fixed throughout.
+CR3: for rejudge, no new per-round report file — one file holds all findings from review and rejudge as the single source per spec, with a flag per finding representing the source (review, rejudge 1, rejudge 2, ...). 
 CR4: I need this workflow to work with all AI agent, Platforms, tools, and also i need it to be protable so i can share it with my team
 
