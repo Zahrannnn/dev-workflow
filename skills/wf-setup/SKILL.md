@@ -73,7 +73,9 @@ commands) and list the rest as open items for the user.
 Detect commands from the runbook, `package.json` scripts, `Makefile`, `pyproject.toml`,
 `docker-compose.yml`, etc. Fill `.wf/config.json → commands` (install, run, format, format_file
 with `{file}`, lint, lint_file, typecheck, test_unit, test_integration, test_e2e, coverage, build,
-static_analysis, dependency_audit) and `paths` (client, server, e2e, test_globs). Read the coverage
+static_analysis, dependency_audit) and `paths` (client, server, e2e, test_globs). For a
+single-layer project set the present layer's path to `.` and prune `test_globs` to that layer
+(drop `client/**` for API-only, `server/**` for UI-only). Read the coverage
 threshold and max review rounds from the NFRD into `quality` (D7). Show the table to the user and
 confirm in one question.
 

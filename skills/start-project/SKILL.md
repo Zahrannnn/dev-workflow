@@ -13,6 +13,7 @@ Recommend one composition with a concrete reason tied to the brief. Give one alt
 
 - Vite for browser-only SPAs, internal dashboards and static hosting. Next.js for public indexed pages, server rendering or integrated server routes.
 - Existing API or UI-only work can skip a backend. Next.js alone can handle modest server needs. For independent APIs, mobile clients or workers, prefer NestJS for TypeScript teams or .NET for C# / EF Core ecosystems. Both API starters support PostgreSQL. Skip the UI for API-only briefs.
+- Single-layer briefs are first-class: for an API-only project scaffold with only `--api` (no `--split`) — the starter lands at the destination root as one repository, which is also the workflow home. Same for a UI-only brief with only `--ui`. Never invent a placeholder layer for symmetry.
 - Confirm the proposed stack and destination together unless already chosen or delegated. For advice-only requests stop here. Keep client data local and omit secrets.
 
 ## Materialize

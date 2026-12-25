@@ -25,7 +25,9 @@ Cover the intake grid, skipping anything already answered, ordering rounds by sc
 Rules: ≤ 6 questions per round; 3–6 options each plus "أخرى / Other" with a hint of what to
 type; options mutually exclusive unless the question says "اختر كل ما ينطبق"; one dimension per
 question; mark optional questions; explain any term a customer would not know; never offer an
-option the customer cannot verify.
+option the customer cannot verify. For an API-only brief skip row 6 (design & language — fold
+locale/i18n into the API contract if relevant) and reframe row 3 as endpoints and consumers;
+for a UI-only brief fold row 5 into what the frontend calls directly.
 
 ## Run the rounds
 Present each round numbered with lettered options:
