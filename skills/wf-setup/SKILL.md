@@ -22,6 +22,14 @@ letters; propose one from the name if missing), `--upgrade`.
 - Show the current directory and what you detect (client/server folders, package manifests,
   existing `docs/`, `.git`, existing `AGENTS.md`). If it does not look like a project root, ask
   before writing anything.
+- **Split layout** — the folder itself has no package manifest but contains exactly the two layer
+  repos (e.g. `<name>-frontend/` and `<name>-backend/`, each with its own `.git` and manifest,
+  from `scaffold.py --split`): treat this folder as the **workflow home**. Install the kit and
+  docs here, set `paths.client` / `paths.server` in config to the two subfolder names, prefix
+  every command in `commands.*` with `cd <subfolder> &&`, run the placeholder pass (step 4)
+  inside both subrepos, and `git init -b main` this folder for the workflow docs — it stays
+  local unless the user adds a remote; the layer repos' remotes are the user's to create and
+  push (never push during setup).
 - If `.wf/config.json` already exists and `--upgrade` was not given → stop and offer `--upgrade`.
 
 ### 2. Git (D5)

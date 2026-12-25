@@ -120,11 +120,17 @@ def main():
     parser.add_argument("--source", default=None,
                         help="Optional local Git repo for offline testing")
     parser.add_argument("--ref", default="main")
+    parser.add_argument("--split", action="store_true",
+                        help="With both layers: write <dest>/<name>-frontend and "
+                             "<dest>/<name>-backend as two independent Git repos "
+                             "(deployed separately) instead of one repo with client/ and server/")
     args = parser.parse_args()
     layers = {key: value for key, value in
               (("client", args.ui), ("server", args.api)) if value}
     if not layers:
         parser.error("Select --ui and/or --api")
+    if args.split and len(layers) != 2:
+        parser.error("--split needs both --ui and --api")
     dest = args.destination.expanduser().resolve()
     if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
         parser.error("Destination must be new or empty")
@@ -157,14 +163,30 @@ def main():
         for folder, name in layers.items():
             assemble(parser, repo, name, args.profile, stage / folder if pair else stage)
 
-        dest.mkdir(parents=True, exist_ok=True)
-        if any(dest.iterdir()):
-            parser.error("Destination must stay empty until the export is written")
-        shutil.copytree(stage, dest, dirs_exist_ok=True)
-        git(dest, "init", "-q", "-b", "main")
-    print(f"Exported {', '.join(layers.values())} (profile={args.profile}) "
-          f"at {revision} to {dest}")
-    print("Next step: wf-setup")
+        if args.split:
+            dest.mkdir(parents=True, exist_ok=True)
+            if any(dest.iterdir()):
+                parser.error("Destination must stay empty until the export is written")
+            name = dest.name
+            roots = {}
+            for folder, suffix in (("client", "frontend"), ("server", "backend")):
+                target = dest / f"{name}-{suffix}"
+                shutil.copytree(stage / folder, target)
+                git(target, "init", "-q", "-b", "main")
+                roots[suffix] = target
+            print(f"Exported {layers['client']} (profile={args.profile}) "
+                  f"at {revision} to {roots['frontend']}")
+            print(f"Exported {layers['server']} (profile={args.profile}) "
+                  f"at {revision} to {roots['backend']}")
+        else:
+            dest.mkdir(parents=True, exist_ok=True)
+            if any(dest.iterdir()):
+                parser.error("Destination must stay empty until the export is written")
+            shutil.copytree(stage, dest, dirs_exist_ok=True)
+            git(dest, "init", "-q", "-b", "main")
+            print(f"Exported {', '.join(layers.values())} (profile={args.profile}) "
+                  f"at {revision} to {dest}")
+        print("Next step: wf-setup")
 
 
 if __name__ == "__main__":

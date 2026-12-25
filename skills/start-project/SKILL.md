@@ -21,7 +21,7 @@ Run the helper by absolute path relative to this skill. Supply only selected lay
 
     python "<skill-dir>/scripts/scaffold.py" "<destination>" --ui vite --api nestjs
 
-Choices are vite or next and nestjs or dotnet. Default ref is main. Use --ref with a branch or tag for a specific release. Report the resolved revision.
+Choices are vite or next and nestjs or dotnet. Default ref is main. Use --ref with a branch or tag for a specific release. Report the resolved revision. When the frontend and backend deploy separately, add `--split`: the parent folder becomes the workflow home and `<name>-frontend/` plus `<name>-backend/` are written as two independent Git repos, each layer at its repo root, both pinned to the same starter commit.
 
 Recommend one `--profile` for the selected layers and confirm it with the user.
 
@@ -39,7 +39,7 @@ Inspect the resulting tree, README files and all applicable AGENTS.md instructio
 
 Read and execute the sibling wf-setup/SKILL.md with the project name and code in the new root. If missing, obtain Zahrannnn/dev-workflow via Git in a temporary directory and use skills/wf-setup there. Follow its prompts, checks and commit rules. Use the new dev-workflow sequence even if legacy wf-init or wf-plan skills are installed.
 
-- Single layer lives at root. For a pair use client/ and server/, keep nested conventions and link both from root AGENTS.md. Scope commands to the right working directories, include both in checks, verify API URL, ports and CORS, and account for nested Husky and GitLab CI configs. Preserve existing CLAUDE.md instructions. Avoid blind namespace renames.
+- Single layer lives at repo root. For two separately deployed apps prefer `--split`: the parent folder is the workflow home (docs/, .wf/, a local workflow Git repo) and `<name>-frontend/` plus `<name>-backend/` are independent repos — create their GitHub remotes and push yourself when ready; never push during setup. For a classic pair use client/ and server/ in one repo, keep nested conventions and link both from root AGENTS.md. Scope commands to the right working directories, include both in checks, verify API URL, ports and CORS, and account for nested Husky and GitLab CI configs. Preserve existing CLAUDE.md instructions. Avoid blind namespace renames.
 - Before the initial setup commit, use sibling project-memory to initialize docs/knowledge/handoff.md and its AGENTS.md pointer. Include the brief path and actual smoke-check results. Keep private pricing and sales notes out of the repository. If the optional skill is unavailable, report the skipped handoff and continue setup.
 - Distinguish copied sources from a verified setup. If interrupted resume wf-setup in place. Never recreate over work. Do not publish new projects during setup.
 - Report path, stack, checks and outstanding decisions. Next is wf-project-plan with the brief, then wf-impl-plan after project planning. Do not start feature implementation during bootstrap.

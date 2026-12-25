@@ -138,6 +138,56 @@ class CompositionTests(ScaffoldTestCase):
         self.assertTrue((dest / "client" / "package.json").is_file())
         self.assertTrue((dest / "server" / "package.json").is_file())
 
+    def test_split_writes_two_independent_repos(self):
+        dest = self.dest("proj")
+        proc = self.run_scaffold(dest, "--ui", "vite", "--api", "nestjs", "--split")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        front, back = dest / "proj-frontend", dest / "proj-backend"
+        # Each layer lands at its repo root, with its own .git; the parent stays repo-less.
+        self.assertTrue((front / "package.json").is_file())
+        self.assertTrue((back / "package.json").is_file())
+        self.assertFalse((front / "client").exists())
+        self.assertFalse((back / "server").exists())
+        self.assertFalse((dest / ".git").exists())
+        for repo in (front, back):
+            self.assertTrue((repo / ".git").is_dir())
+            self.assertEqual(git(repo, "branch", "--show-current").stdout.strip(), "main")
+            self.assertEqual(git(repo, "remote").stdout.strip(), "")
+        # Both repos report the same pinned source revision.
+        self.assertIn("proj-frontend", proc.stdout)
+        self.assertIn("proj-backend", proc.stdout)
+        shas = re.findall(r"at ([0-9a-f]{40}) to", proc.stdout)
+        self.assertEqual(len(shas), 2)
+        self.assertEqual(shas[0], shas[1])
+
+    def test_split_profile_content_matches_single_layer(self):
+        dest = self.dest("proj")
+        proc = self.run_scaffold(dest, "--ui", "vite", "--api", "nestjs",
+                                 "--profile", "lite", "--split")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        front = dest / "proj-frontend"
+        self.assertEqual((front / "AGENTS.md").read_text(encoding="utf-8"),
+                         "lite ui rules\n")
+        self.assertTrue((front / "SHARED.md").is_file())
+        self.assertFalse((front / "STANDARD.md").exists())
+        self.assertEqual((front / ".editorconfig").read_text(encoding="utf-8"),
+                         "root = true\n")
+
+    def test_split_requires_both_layers(self):
+        dest = self.dest("proj")
+        proc = self.run_scaffold(dest, "--ui", "vite", "--split")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("--split needs both", proc.stderr)
+        self.assertFalse(dest.exists())
+
+    def test_split_refuses_nonempty_destination(self):
+        dest = self.dest("proj")
+        dest.mkdir()
+        (dest / "keep.txt").write_text("x", encoding="utf-8")
+        proc = self.run_scaffold(dest, "--ui", "vite", "--api", "nestjs", "--split")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("Destination must be new or empty", proc.stderr)
+
     def test_destination_is_fresh_main_without_remote(self):
         dest = self.dest()
         proc = self.run_scaffold(dest, "--ui", "vite")

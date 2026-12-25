@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- Split projects: `start-project` now recommends `scaffold.py --split` for separately deployed
+  apps — the parent folder becomes the workflow home (docs/, .wf/, local workflow Git) while
+  `<name>-frontend/` and `<name>-backend/` are written as two independent Git repos, each layer
+  at its repo root, both pinned to the same starter commit. `wf-setup` detects the split layout,
+  points config `paths` at the subrepos, prefixes commands with `cd <subfolder> &&`, runs the
+  placeholder pass inside both, and keeps the workflow repo local; layer remotes are the user's
+  to create and push.
 - New client skill `client-intake`: MCQ intake at project start — numbered questions with
   lettered options in the customer's language (Arabic/English, WhatsApp-friendly replies like
   "1ب" accepted), covering product, users, must-haves, data, integrations, design, operations
