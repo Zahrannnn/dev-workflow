@@ -46,10 +46,10 @@ From the team's Git repository (after it is pushed — see §4):
 /plugin install dev-workflow@sw-factory
 ```
 Restart Claude Code. The plugin provides:
-- 28 skills — 14 technical (`/dev-workflow:wf-…`) + 14 client-lifecycle (`freelance` router,
-  client-discovery, client-intake, project-estimate, client-proposal, change-request,
-  client-update, client-uat, release-prepare, project-handover, project-onboard, project-context,
-  project-memory, start-project)
+- 28 skills — 14 technical (`/dev-workflow:wf-…`) + 14 client-lifecycle (`wf-freelance` router,
+  wf-discovery, wf-intake, wf-estimate, wf-proposal, wf-change,
+  wf-update, wf-uat, wf-release, wf-handover, wf-onboard, wf-context,
+  wf-memory, wf-start)
 - 8 sub-agents (doc-writer, tester, frontend-dev, backend-dev, frontend-reviewer,
   backend-reviewer, ui-judge, pen-tester)
 - hooks — fixed-doc guard, format/lint on edit, type-check + unit tests on Stop during implement/fix

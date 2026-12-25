@@ -1,0 +1,4 @@
+interface:
+  display_name: "Freelance"
+  short_description: "Guide a client project from discovery to handover"
+  default_prompt: "Use $wf-freelance to identify the current stage of my freelance project and run the next appropriate step."

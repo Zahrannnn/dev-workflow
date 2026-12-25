@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Memory"
+  short_description: "Save verified project knowledge and session handoffs"
+  default_prompt: "Use $wf-memory to save a handoff with decisions, evidence and the next action."

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Project Handover"
-  short_description: "Assemble delivery materials and verify outstanding items"
-  default_prompt: "Use $project-handover to prepare the client handover package and list outstanding evidence."

@@ -153,17 +153,17 @@ Setup per tool: `.wf/MCP-SETUP.md`.
 
 ## 14. Client lifecycle ring
 For freelance and client engagements, 14 companion skills wrap the technical core (they ship with
-the plugin and vendor into project clones). `freelance` routes by intent; the stages run **around**
+the plugin and vendor into project clones). `wf-freelance` routes by intent; the stages run **around**
 the wf-* loop, never instead of it:
 
-- Before code: `client-discovery` / `client-intake` (lettered MCQ rounds whose answers become
-  scope seeds) → `project-estimate` → `client-proposal` → `start-project`
-  (greenfield: scaffold + `wf-setup`) or `project-onboard` (brownfield: assess, then adopt).
-- During build: `client-update` for progress drafts; `change-request` for scope changes — an
-  accepted CR feeds `wf-impl-plan --replan`, never direct tracker edits; `project-context` /
-  `project-memory` for verified orientation and handoffs in `docs/knowledge/`.
-- After build: `client-uat` (client acceptance — distinct from `wf-wi-human-review`) →
-  `wf-project-review` GO → `release-prepare` → `project-handover`.
+- Before code: `wf-discovery` / `wf-intake` (lettered MCQ rounds whose answers become
+  scope seeds) → `wf-estimate` → `wf-proposal` → `wf-start`
+  (greenfield: scaffold + `wf-setup`) or `wf-onboard` (brownfield: assess, then adopt).
+- During build: `wf-update` for progress drafts; `wf-change` for scope changes — an
+  accepted CR feeds `wf-impl-plan --replan`, never direct tracker edits; `wf-context` /
+  `wf-memory` for verified orientation and handoffs in `docs/knowledge/`.
+- After build: `wf-uat` (client acceptance — distinct from `wf-wi-human-review`) →
+  `wf-project-review` GO → `wf-release` → `wf-handover`.
 
 Commercial discipline: keep client-facing drafts in chat, commercial terms, rates and private
 notes out of the product repo and shared memory; approval to build, engineer approval, client

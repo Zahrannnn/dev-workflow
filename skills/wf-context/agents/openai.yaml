@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Context"
+  short_description: "Resume a project from live code, decisions and handoff"
+  default_prompt: "Use $wf-context to reconstruct this project and recommend the next step."

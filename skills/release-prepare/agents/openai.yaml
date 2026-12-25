@@ -1,4 +1,0 @@
-interface:
-  display_name: "Release Prepare"
-  short_description: "Draft release notes, checks, rollout and rollback"
-  default_prompt: "Use $release-prepare to prepare a release packet and flag missing readiness evidence."

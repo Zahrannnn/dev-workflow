@@ -1,0 +1,4 @@
+interface:
+  display_name: "Client Proposal"
+  short_description: "Turn approved scope into a client-facing proposal"
+  default_prompt: "Use $wf-proposal to draft a client proposal from my project brief and estimate."

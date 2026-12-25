@@ -1,0 +1,4 @@
+interface:
+  display_name: "Start Project"
+  short_description: "Choose starters and initialize dev-workflow"
+  default_prompt: "Use $wf-start to recommend a stack from my brief and set up a new project with dev-workflow."

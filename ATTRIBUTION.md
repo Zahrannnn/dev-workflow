@@ -5,11 +5,14 @@ runtime — except one explicitly vendored file (see **Vendored** below). Upstre
 known: mattpocock/skills is MIT, impeccable and caveman are Apache-2.0. Keep this file with the
 plugin.
 
-The 13 client-lifecycle skills (`freelance`, `client-discovery`, `project-estimate`,
-`client-proposal`, `change-request`, `client-update`, `client-uat`, `release-prepare`,
-`project-handover`, `project-onboard`, `project-context`, `project-memory`, `start-project`) are
-the author's own work, adopted verbatim from `Zahrannnn/starter-packages` (`skills/`) — no
-external source. `client-intake` is new, authored for this plugin in the same style.
+The 14 client-lifecycle skills (`wf-freelance`, `wf-discovery`, `wf-intake`, `wf-estimate`,
+`wf-proposal`, `wf-change`, `wf-update`, `wf-uat`, `wf-release`, `wf-handover`, `wf-onboard`,
+`wf-context`, `wf-memory`, `wf-start`) are the author's own work — 13 adopted from
+`Zahrannnn/starter-packages` (`skills/`, original bare names: `freelance`, `client-discovery`,
+`project-estimate`, `client-proposal`, `change-request`, `client-update`, `client-uat`,
+`release-prepare`, `project-handover`, `project-onboard`, `project-context`, `project-memory`,
+`start-project`) and renamed into the `wf-` family per ADR-0001; `wf-intake` is new, authored
+for this plugin in the same style.
 
 | Source (local copy) | What we took | Where it landed |
 |---|---|---|

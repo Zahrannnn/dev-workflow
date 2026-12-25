@@ -1,23 +1,29 @@
 # Changelog
 
 ## Unreleased
-- Split projects: `start-project` now recommends `scaffold.py --split` for separately deployed
+- Renamed every skill into one `wf-` family (ADR-0001): the 14 core skills keep their names; the
+  client ring becomes `wf-freelance` (router), `wf-discovery`, `wf-intake`, `wf-estimate`,
+  `wf-proposal`, `wf-change`, `wf-update`, `wf-uat`, `wf-release`, `wf-handover`, `wf-onboard`,
+  `wf-context`, `wf-memory`, `wf-start`. Arabic triggers and descriptions unchanged. Re-install
+  the plugin/skills and re-vendor projects; remove old bare-name skill folders from shared skill
+  directories by hand.
+- Split projects: `wf-start` now recommends `scaffold.py --split` for separately deployed
   apps — the parent folder becomes the workflow home (docs/, .wf/, local workflow Git) while
   `<name>-frontend/` and `<name>-backend/` are written as two independent Git repos, each layer
   at its repo root, both pinned to the same starter commit. `wf-setup` detects the split layout,
   points config `paths` at the subrepos, prefixes commands with `cd <subfolder> &&`, runs the
   placeholder pass inside both, and keeps the workflow repo local; layer remotes are the user's
   to create and push.
-- New client skill `client-intake`: MCQ intake at project start — numbered questions with
+- New client skill `wf-intake`: MCQ intake at project start — numbered questions with
   lettered options in the customer's language (Arabic/English, WhatsApp-friendly replies like
   "1ب" accepted), covering product, users, must-haves, data, integrations, design, operations
   and constraints; answers become scope seeds (`INT-nn`), roles/integration/NFR/design seeds
-  mapped to the next wf steps. Wired into the `freelance` router and referenced from
-  `client-discovery`. 28 skills total.
+  mapped to the next wf steps. Wired into the `wf-freelance` router and referenced from
+  `wf-discovery`. 28 skills total.
 - Client lifecycle adopted into the plugin: the 13 freelance skills from
-  `Zahrannnn/starter-packages` (`freelance` router, client-discovery, project-estimate,
-  client-proposal, change-request, client-update, client-uat, release-prepare, project-handover,
-  project-onboard, project-context, project-memory, start-project) now ship inside the plugin —
+  `Zahrannnn/starter-packages` (`wf-freelance` router, wf-discovery, wf-estimate,
+  wf-proposal, wf-change, wf-update, wf-uat, wf-release, wf-handover,
+  wf-onboard, wf-context, wf-memory, wf-start) now ship inside the plugin —
   27 skills total. They were already written against dev-workflow's commands and docs layout;
   names and Arabic triggers kept verbatim. `wf.py vendor` now vendors all skills into project
   clones (previously wf-* only) so teams get the whole lifecycle; plugin version → 1.1.0.

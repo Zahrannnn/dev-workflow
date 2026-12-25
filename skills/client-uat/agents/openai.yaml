@@ -1,4 +1,0 @@
-interface:
-  display_name: "Client UAT"
-  short_description: "Prepare acceptance tests and reconcile client feedback"
-  default_prompt: "Use $client-uat to prepare client acceptance scenarios for a named build and environment."

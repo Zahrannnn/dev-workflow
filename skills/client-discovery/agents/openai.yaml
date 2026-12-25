@@ -1,4 +1,0 @@
-interface:
-  display_name: "Client Discovery"
-  short_description: "Turn client messages into a scoped project brief"
-  default_prompt: "Use $client-discovery to prepare discovery questions and a scoped brief from this client request."

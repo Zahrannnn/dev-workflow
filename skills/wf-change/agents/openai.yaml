@@ -1,0 +1,4 @@
+interface:
+  display_name: "Change Request"
+  short_description: "Compare scope changes and prepare an approval draft"
+  default_prompt: "Use $wf-change to assess this change against the approved scope and draft an amendment."

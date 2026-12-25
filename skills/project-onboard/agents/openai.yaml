@@ -1,4 +1,0 @@
-interface:
-  display_name: "Project Onboard"
-  short_description: "Adopt dev-workflow safely in an existing codebase"
-  default_prompt: "Use $project-onboard to assess this existing repository and onboard it to dev-workflow."

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Client Update"
-  short_description: "Draft evidence-based client progress messages"
-  default_prompt: "Use $client-update to draft a client update for this period using verified project evidence."

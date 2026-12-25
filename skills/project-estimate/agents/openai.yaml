@@ -1,4 +1,0 @@
-interface:
-  display_name: "Project Estimate"
-  short_description: "Estimate effort, delivery ranges and optional pricing"
-  default_prompt: "Use $project-estimate to estimate my project from the brief with assumptions and ranges."
