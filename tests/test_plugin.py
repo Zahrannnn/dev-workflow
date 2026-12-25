@@ -36,7 +36,7 @@ class T1Static(unittest.TestCase):
 
     def test_skills_have_valid_frontmatter(self):
         skills = sorted((ROOT / "skills").glob("*/SKILL.md"))
-        self.assertEqual(len(skills), 27)
+        self.assertEqual(len(skills), 28)
         for s in skills:
             fm = frontmatter(s.read_text(encoding="utf-8"))
             self.assertIsNotNone(fm, s)
@@ -224,7 +224,7 @@ class T2Scripts(Project):
 
     def test_vendor_skills(self):
         self.wf("vendor", "--source", str(ROOT / "skills"), "--targets", "agents")
-        self.assertEqual(len(list((self.tmp / ".agents/skills").glob("*/SKILL.md"))), 27)
+        self.assertEqual(len(list((self.tmp / ".agents/skills").glob("*/SKILL.md"))), 28)
 
     def test_check_runs_commands(self):
         cfg = json.loads((self.tmp / ".wf/config.json").read_text(encoding="utf-8"))

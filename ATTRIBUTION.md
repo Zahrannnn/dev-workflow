@@ -9,7 +9,7 @@ The 13 client-lifecycle skills (`freelance`, `client-discovery`, `project-estima
 `client-proposal`, `change-request`, `client-update`, `client-uat`, `release-prepare`,
 `project-handover`, `project-onboard`, `project-context`, `project-memory`, `start-project`) are
 the author's own work, adopted verbatim from `Zahrannnn/starter-packages` (`skills/`) — no
-external source.
+external source. `client-intake` is new, authored for this plugin in the same style.
 
 | Source (local copy) | What we took | Where it landed |
 |---|---|---|

@@ -20,6 +20,7 @@ Start with the brief or latest user request. For existing code use project-conte
 | Need | Action |
 |---|---|
 | Initial request, unknown scope | client-discovery. Collect a brief, assumptions and exclusions. |
+| Customer details needed as choices | client-intake. Lettered MCQ rounds; answers become scope seeds for the next steps. |
 | Budget or timeline | project-estimate. Allow provisional ranges with explicit assumptions. |
 | Offer or amendment | client-proposal. Separate approved client terms from private cost. |
 | Change or mixed feedback | change-request. Separate defects from additions. Preserve baseline until authorized. |

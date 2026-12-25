@@ -38,13 +38,14 @@ so it works with any AI coding tool and can be shared with a team (CR4).
 
 ## The client lifecycle around it
 
-For freelance and client work, a second ring of 13 skills wraps the technical core — `freelance`
+For freelance and client work, a second ring of 14 skills wraps the technical core — `freelance`
 routes by intent, and every commercial hand-off stays sanitized: client-facing drafts in chat,
 commercial terms and private notes never enter the product repo.
 
 | Stage | Skill | Gives you |
 |---|---|---|
 | First contact | `client-discovery` | Scope brief with IDs, exclusions, open decisions — client recap + sanitized technical brief |
+| Structured intake | `client-intake` | Lettered MCQ rounds in the customer's language; answers become scope seeds mapped to the wf steps |
 | Sizing | `project-estimate` | Low/likely/high effort + timeline ranges with assumptions; internal only |
 | Offer | `client-proposal` | Client-language proposal/SOW draft; never converts internal cost into a quote |
 | Kick-off | `start-project` → `wf-setup` | Scaffold from a starter catalog, then initialise the workflow |

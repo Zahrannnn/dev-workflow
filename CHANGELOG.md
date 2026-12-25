@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- New client skill `client-intake`: MCQ intake at project start — numbered questions with
+  lettered options in the customer's language (Arabic/English, WhatsApp-friendly replies like
+  "1ب" accepted), covering product, users, must-haves, data, integrations, design, operations
+  and constraints; answers become scope seeds (`INT-nn`), roles/integration/NFR/design seeds
+  mapped to the next wf steps. Wired into the `freelance` router and referenced from
+  `client-discovery`. 28 skills total.
 - Client lifecycle adopted into the plugin: the 13 freelance skills from
   `Zahrannnn/starter-packages` (`freelance` router, client-discovery, project-estimate,
   client-proposal, change-request, client-update, client-uat, release-prepare, project-handover,

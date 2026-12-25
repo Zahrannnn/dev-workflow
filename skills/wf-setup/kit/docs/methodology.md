@@ -152,11 +152,12 @@ finalize (squash by default — `config.json → git`). Nothing is pushed unless
 Setup per tool: `.wf/MCP-SETUP.md`.
 
 ## 14. Client lifecycle ring
-For freelance and client engagements, 13 companion skills wrap the technical core (they ship with
+For freelance and client engagements, 14 companion skills wrap the technical core (they ship with
 the plugin and vendor into project clones). `freelance` routes by intent; the stages run **around**
 the wf-* loop, never instead of it:
 
-- Before code: `client-discovery` → `project-estimate` → `client-proposal` → `start-project`
+- Before code: `client-discovery` / `client-intake` (lettered MCQ rounds whose answers become
+  scope seeds) → `project-estimate` → `client-proposal` → `start-project`
   (greenfield: scaffold + `wf-setup`) or `project-onboard` (brownfield: assess, then adopt).
 - During build: `client-update` for progress drafts; `change-request` for scope changes — an
   accepted CR feeds `wf-impl-plan --replan`, never direct tracker edits; `project-context` /
