@@ -36,6 +36,26 @@ so it works with any AI coding tool and can be shared with a team (CR4).
 | 10 | `wf-project-review [--scope]` | Release audit → Go / No-Go | — |
 | – | `wf-status` · `wf-adr "<title>"` · `wf-tracker` | Status · decision record · xlsx on demand | — |
 
+## The client lifecycle around it
+
+For freelance and client work, a second ring of 13 skills wraps the technical core — `freelance`
+routes by intent, and every commercial hand-off stays sanitized: client-facing drafts in chat,
+commercial terms and private notes never enter the product repo.
+
+| Stage | Skill | Gives you |
+|---|---|---|
+| First contact | `client-discovery` | Scope brief with IDs, exclusions, open decisions — client recap + sanitized technical brief |
+| Sizing | `project-estimate` | Low/likely/high effort + timeline ranges with assumptions; internal only |
+| Offer | `client-proposal` | Client-language proposal/SOW draft; never converts internal cost into a quote |
+| Kick-off | `start-project` → `wf-setup` | Scaffold from a starter catalog, then initialise the workflow |
+| Brownfield | `project-onboard` | Assess first, adopt `wf-setup` without overwriting a live repo |
+| During build | `client-update` | Copy-ready weekly/milestone report; distinguishes merged ≠ deployed ≠ accepted |
+| Scope change | `change-request` | Defect vs addition; authorized changes flow into `wf-impl-plan --replan` |
+| Acceptance | `client-uat` | Client-language UAT pack + sign-off sheet; distinct from `wf-wi-human-review` |
+| Release | `release-prepare` | Notes, rollout and rollback draft — requires a full GO from `wf-project-review` |
+| Delivery | `project-handover` | Client pack (user guide, ops guide, receipt form) + private reconciliation |
+| Any session | `project-context` / `project-memory` | Read-only orientation / verified handoff + lessons in `docs/knowledge/` |
+
 **How to install, use and share it: [USAGE.md](USAGE.md).**
 
 Full methodology: [`skills/wf-setup/kit/docs/methodology.md`](skills/wf-setup/kit/docs/methodology.md)

@@ -5,6 +5,12 @@ runtime — except one explicitly vendored file (see **Vendored** below). Upstre
 known: mattpocock/skills is MIT, impeccable and caveman are Apache-2.0. Keep this file with the
 plugin.
 
+The 13 client-lifecycle skills (`freelance`, `client-discovery`, `project-estimate`,
+`client-proposal`, `change-request`, `client-update`, `client-uat`, `release-prepare`,
+`project-handover`, `project-onboard`, `project-context`, `project-memory`, `start-project`) are
+the author's own work, adopted verbatim from `Zahrannnn/starter-packages` (`skills/`) — no
+external source.
+
 | Source (local copy) | What we took | Where it landed |
 |---|---|---|
 | `grilling` + `domain-modeling` (`grill-with-docs`) | Frontier-based question rounds with recommended answers; sharpening fuzzy terms into a glossary; ADR bar (hard to reverse, surprising, real trade-off) | `wf-project-plan`, `questionnaire.md`, `rules/docs-policy.md`, `wf-adr` |

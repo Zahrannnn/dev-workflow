@@ -46,7 +46,10 @@ From the team's Git repository (after it is pushed — see §4):
 /plugin install dev-workflow@sw-factory
 ```
 Restart Claude Code. The plugin provides:
-- 14 skills (`/dev-workflow:wf-…`)
+- 27 skills — 14 technical (`/dev-workflow:wf-…`) + 13 client-lifecycle (`freelance` router,
+  client-discovery, project-estimate, client-proposal, change-request, client-update, client-uat,
+  release-prepare, project-handover, project-onboard, project-context, project-memory,
+  start-project)
 - 8 sub-agents (doc-writer, tester, frontend-dev, backend-dev, frontend-reviewer,
   backend-reviewer, ui-judge, pen-tester)
 - hooks — fixed-doc guard, format/lint on edit, type-check + unit tests on Stop during implement/fix
@@ -82,7 +85,8 @@ Run `wf-wi-review` and `wf-wi-rejudge` after `/clear` or in a new session, so th
 shares the implementer's context (the reviewer sub-agents run in fresh contexts anyway).
 
 ### 2.6 ZCode
-ZCode runs the same plugin: 14 skills, 8 sub-agents, the hooks and both MCP servers.
+ZCode runs the same plugin: 27 skills (14 technical + 13 client-lifecycle), 8 sub-agents, the
+hooks and both MCP servers.
 - **Install:** Settings → Plugin Management → Discover → **+** → add the `dev-workflow` folder (or
   `<org>/<repo>`) as a marketplace → **Get** `dev-workflow`. CLI: `zcode plugins marketplace add
   "<folder>"` then `zcode plugins install dev-workflow@sw-factory`.

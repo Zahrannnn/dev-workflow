@@ -1,14 +1,21 @@
 # Changelog
 
 ## Unreleased
+- Client lifecycle adopted into the plugin: the 13 freelance skills from
+  `Zahrannnn/starter-packages` (`freelance` router, client-discovery, project-estimate,
+  client-proposal, change-request, client-update, client-uat, release-prepare, project-handover,
+  project-onboard, project-context, project-memory, start-project) now ship inside the plugin —
+  27 skills total. They were already written against dev-workflow's commands and docs layout;
+  names and Arabic triggers kept verbatim. `wf.py vendor` now vendors all skills into project
+  clones (previously wf-* only) so teams get the whole lifecycle; plugin version → 1.1.0.
 - Round-2 skill injections from upstream sources (see ATTRIBUTION.md § Round 2): wayfinder fog-of-war
   planning (`wf-impl-plan` 4b + `--replan`), tdd seams + anti-patterns (`wf-wi-implement` Red, new
   `checklists/test-quality-checklist.md`), grill-with-docs WI-level clarify (`wf-wi-plan` 5),
   domain-modeling term discipline (`wf-project-plan` 2, `wf-wi-plan` 4), wizard scripts for
   human-only setup (`wf-setup` 7, vendored `templates/wizard.tmpl.sh`), impeccable
   refinement-preserves/brief-wins (`wf-wi-plan` 4a, `wf-wi-implement` Green), caveman voice
-  (`rules/communication.md`, `wf-status`). Changed skills bumped to 1.1.0; skill count unchanged (14).
-- ZCode plugin: `.zcode-plugin/plugin.json` (the same 14 skills, 8 sub-agents and 3 hooks), with
+  (`rules/communication.md`, `wf-status`). Changed skills bumped to 1.1.0.
+- ZCode plugin: `.zcode-plugin/plugin.json` (the same skills, 8 sub-agents and 3 hooks), with
   `hooks/zcode-hooks.json` + `hooks/run-hook.cmd` so the hooks also run when ZCode starts them with
   cmd.exe on Windows, and `mcp/npx-launcher.cjs` so the MCP servers start without a shell.
 - Claude Code hooks moved from `hooks/hooks.json` to `hooks/claude-hooks.json` (declared in

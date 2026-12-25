@@ -1195,9 +1195,9 @@ VENDOR_TARGETS = {"agents": ".agents/skills", "claude": ".claude/skills", "githu
 
 def cmd_vendor(a):
     src = Path(a.source).resolve()
-    skills = sorted(p for p in src.iterdir() if p.is_dir() and p.name.startswith("wf-") and (p / "SKILL.md").exists())
+    skills = sorted(p for p in src.iterdir() if p.is_dir() and (p / "SKILL.md").exists())
     if not skills:
-        die(f"no wf-* skills found in {src}")
+        die(f"no skills found in {src}")
     dest = Path(a.dest) if a.dest else ROOT
     for t in [x.strip() for x in a.targets.split(",") if x.strip()]:
         rel = VENDOR_TARGETS.get(t, t)
