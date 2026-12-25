@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- Round-2 skill injections from upstream sources (see ATTRIBUTION.md § Round 2): wayfinder fog-of-war
+  planning (`wf-impl-plan` 4b + `--replan`), tdd seams + anti-patterns (`wf-wi-implement` Red, new
+  `checklists/test-quality-checklist.md`), grill-with-docs WI-level clarify (`wf-wi-plan` 5),
+  domain-modeling term discipline (`wf-project-plan` 2, `wf-wi-plan` 4), wizard scripts for
+  human-only setup (`wf-setup` 7, vendored `templates/wizard.tmpl.sh`), impeccable
+  refinement-preserves/brief-wins (`wf-wi-plan` 4a, `wf-wi-implement` Green), caveman voice
+  (`rules/communication.md`, `wf-status`). Changed skills bumped to 1.1.0; skill count unchanged (14).
 - ZCode plugin: `.zcode-plugin/plugin.json` (the same 14 skills, 8 sub-agents and 3 hooks), with
   `hooks/zcode-hooks.json` + `hooks/run-hook.cmd` so the hooks also run when ZCode starts them with
   cmd.exe on Windows, and `mcp/npx-launcher.cjs` so the MCP servers start without a shell.

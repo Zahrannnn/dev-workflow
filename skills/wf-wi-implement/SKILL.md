@@ -2,7 +2,7 @@
 name: wf-wi-implement
 description: Step 4 of the dev-workflow. Implements a Specified Work Item test-first — checks that all dependency WIs are Done, has the tester write failing tests from the test cases, then backend/frontend developers make them pass task by task, refactor, add E2E specs, and run the full self-check — committing per task. Use when the user says "wf-wi-implement WI-nn".
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   usage: "wf-wi-implement <WI-ID> [--models \"tester=…,backend-dev=…,frontend-dev=…\"]"
 ---
 
@@ -20,13 +20,19 @@ Read: `.wf/rules/wi-preamble.md` (run it), `.wf/rules/delegation.md`,
    if they differ → stop and update the spec first (`wf-wi-plan <WI>` revision).
 3. **DoR re-check** — `python .wf/scripts/wf.py gate dor <WI>` still passes (the spec may have been
    edited since). Then `wf.py set-status <WI> "In Progress" --by wf-wi-implement`.
-4. **Red** — tester writes unit/integration tests for every TC with level unit/integration, TC ID in
-   each test name/comment, and confirms each fails **for the right reason**. Commit
-   `test(<module>): failing tests for <WI> [<WI>]`.
+4. **Red** — **seams first**: agree with the user which public interfaces are under test (one line
+   each: what it catches / what it misses); tests are written only at those seams. Tester then
+   writes unit/integration tests for every TC with level unit/integration, TC ID in each test
+   name/comment (named in glossary terms), and confirms each fails **for the right reason** —
+   not because a fixture was missing. Check `.wf/checklists/test-quality-checklist.md` and rewrite
+   any test that is implementation-coupled, tautological, or mocks behaviour the real dependency
+   does not have. Commit `test(<module>): failing tests for <WI> [<WI>]`.
 5. **Green** — per task in `tasks.md` order: delegate to `backend-dev` then `frontend-dev` (parallel
    only when the API contract is fixed and write sets are disjoint). Each developer: follows
    conventions, looks up library APIs with Context7 MCP (or official docs), adds **no dependency
    without an ADR**, runs its checks, commits `feat(<module>): <summary> [WI-nn.Tnn]`.
+   frontend-dev: refinement preserves — implement the design direction as briefed; redesigning it
+   is a spec change (`wf-wi-plan` 4a), never a code-time choice.
    After each task: `wf.py task-status <TASK> Done`.
 6. **Refactor** — remove duplication/smells introduced by this WI; tests stay green.
 7. **E2E** — tester implements this WI's `E2E-nnn` happy paths as Playwright specs in `e2e/`

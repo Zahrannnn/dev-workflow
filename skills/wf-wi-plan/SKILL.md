@@ -2,7 +2,7 @@
 name: wf-wi-plan
 description: Step 3 of the dev-workflow. Specifies one Work Item end to end — context pack, PRD (acceptance criteria, validation, API contract, data, UI states, NFRs, light threat model), tasks and test cases — then checks the Definition of Ready and sets the WI to Specified. WIs can be specified ahead of their dependencies. Use when the user says "wf-wi-plan WI-nn" or wants to spec the next work item.
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   usage: "wf-wi-plan <WI-ID>"
 ---
 
@@ -28,16 +28,24 @@ Read: `.wf/rules/wi-preamble.md` (run it), `.wf/rules/conventions-for-agents.md`
    the interface you assume in PRD § *Dependency assumptions* (marked "verify at implement start").
 4. **Specify (PRD)** — doc-writer fills `prd.md` from the template: goal, scope / out-of-scope, user
    stories, **acceptance criteria** `AC-WInn-nn` in Given/When/Then (every FR ≥ 1 AC), attribute
-   validation (every input), business rules, roles & permissions, error handling, **UI** (states:
+   validation (every input), business rules, **terms** — any domain term this WI introduces or
+   overloads gets its canonical definition written into the FRD glossary now (tests and ACs will
+   use it; qualify generic nouns with the concept that owns them: "Message Action", not "Action"),
+   roles & permissions, error handling, **UI** (states:
    empty, loading, error, success, permission-denied; UX notes — see step 4a), **API contract**,
    data & migrations, **NFRs** from the NFRD (perf budget, a11y, SEO, logging, i18n, privacy),
    **light threat model** (STRIDE on new surfaces: assets, entry points, threats, mitigations),
    risks, traceability matrix.
    4a. **Shape the UI (if any)** against `design-direction.md`: job & audience, primary action,
    hierarchy, layout & responsiveness, realistic content ranges (min/typical/max), states and
-   transitions, copy. Intent, not CSS. Do not invent a new visual direction.
-5. **Clarify** — list ambiguities. Ask the user ≤ 5 questions with recommended answers, or record
-   each as an assumption with owner + default in PRD § Open questions.
+   transitions, copy. Intent, not CSS. Refinement preserves — a WI shapes within the direction;
+   the brief wins over personal taste, and a redesign (new visual world) is an explicit
+   design-direction change, not a spec-time drift.
+5. **Clarify** — grill, don't survey: batch the ambiguities whose answers unblock the most, ≤ 5
+   numbered questions with recommended answers (worded so "yes" accepts). Never ask what the
+   context pack already answers — confirm inferences instead. Record each resolution where it
+   belongs, immediately: a term → FRD glossary, a hard-to-reverse trade-off → ADR, the rest →
+   an assumption with owner + default in PRD § Open questions.
 6. **Plan & tasks** — `tasks.md`: per task the approach (layers, files, patterns), order, TC IDs it
    makes pass, done criteria. Keep the task list in sync with the plan's task table (add/rename via
    the plan; new task IDs from `wf.py next-id task --wi <WI>`). If an approach is non-trivial, score

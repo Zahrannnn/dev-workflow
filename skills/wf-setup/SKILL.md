@@ -2,7 +2,7 @@
 name: wf-setup
 description: Step 0 of the dev-workflow. Initialises the spec-driven + test-driven workflow inside a freshly cloned boilerplate repository (copies the .wf kit, creates the docs structure and fixed/variable docs, AGENTS.md/CLAUDE.md, config with run/test commands, smoke check, initial commit). Also upgrades the kit with --upgrade. Use when starting a new project from a boilerplate or when the user says "wf-setup".
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   usage: "wf-setup <project-name> [PROJECT-CODE] [--upgrade]"
 ---
 
@@ -69,13 +69,28 @@ static_analysis, dependency_audit) and `paths` (client, server, e2e, test_globs)
 threshold and max review rounds from the NFRD into `quality` (D7). Show the table to the user and
 confirm in one question.
 
-### 7. Agent instructions (portable — CR4)
+### 7. Human-only setup steps (wizard)
+Some setup only the human can do: create third-party accounts, reveal API keys, paste CI secrets,
+provision a database. Collect these instead of interrogating the user:
+- Read the repo first (`.env*`, README, docker-compose, `.github/workflows/*` — every
+  `secrets.*`/`vars.*` reference is a value the wizard must produce), then list the ordered
+  stages and the values each captures; confirm the list before writing anything.
+- Generate a wizard script from `.wf/templates/wizard.tmpl.sh`: one `stage` per step in dependency
+  order — open the URL, say exactly what to click and copy, capture the value (`ask_secret` for
+  anything secret), write it where it belongs (`.env`, `gh secret`), `confirm` before any
+  irreversible action. Never invent UI steps you cannot verify — check the docs or ask.
+- `bash -n` the script (`shellcheck` if available), `chmod +x`. Do **not** run it end-to-end
+  yourself: it opens browsers and blocks on human input; trace it statically instead.
+- Wizards are ephemeral by default — save under `scripts/`, delete after the run; commit only if
+  the user wants a repeatable setup path (then link it from the README).
+
+### 8. Agent instructions (portable — CR4)
 - `AGENTS.md` from `.wf/templates/agents-md.tmpl.md`. If the boilerplate already has one, keep its
   content and add the template's *How we work* and *Workflow commands* sections.
 - `CLAUDE.md` = `@AGENTS.md` (template). Offer `GEMINI.md` with `@AGENTS.md` too.
 - Fill the commands table from config.
 
-### 8. Portability options — ask ONE question (multi-select, recommended defaults ✔)
+### 9. Portability options — ask ONE question (multi-select, recommended defaults ✔)
 1. ✔ Vendor the `wf-*` skills into the repo at `.agents/skills/` so every teammate and tool has
    the commands after cloning: `python .wf/scripts/wf.py vendor --source <dir containing this skill> --targets agents`.
    (Add `claude` only for teammates who will NOT install the Claude Code plugin — otherwise
@@ -85,19 +100,19 @@ confirm in one question.
    (Claude Code plugin users already have the agents).
 4. ☐ Write MCP config for other tools — see `.wf/MCP-SETUP.md`.
 
-### 9. .gitignore
+### 10. .gitignore
 Append if missing: `.wf/state/`, `*.md.lock`, `docs/03-product/implementation-tracker.xlsx`,
 `e2e/.scratch/`.
 
-### 10. Smoke check
+### 11. Smoke check
 Run `install`, then `python .wf/scripts/wf.py check` (lint, typecheck, unit, integration, build).
 It must pass on the empty project. On failure: show the failing command + output tail, propose a
 fix, and ask before changing boilerplate code. Then run `python .wf/scripts/wf.py doctor`.
 
-### 11. Initial commit
+### 12. Initial commit
 `chore(wf): initialise dev-workflow kit for <project-name>` (nothing is pushed).
 
-### 12. Close-Out
+### 13. Close-Out
 Follow `.wf/rules/close-out.md` (no WI). Next command: put raw inputs in `docs/02-brainstorm/`,
 then run `wf-project-plan "<Project Name>"`.
 

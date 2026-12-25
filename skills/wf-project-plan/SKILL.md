@@ -2,7 +2,7 @@
 name: wf-project-plan
 description: Step 1 of the dev-workflow. Turns the raw inputs in docs/02-brainstorm into the project's product and technical plan — Project Overview, FRD (FRs with IDs and MoSCoW, roles matrix, attribute validation catalogue, glossary), SDD (ERD, flows, state machines) and Design Direction — through a relentless, batched questionnaire. Use after wf-setup or when the user says "wf-project-plan".
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   usage: "wf-project-plan \"<Project Name>\""
 ---
 
@@ -33,9 +33,12 @@ Must / Should / Could.
   already answers — confirm inferences instead.
 - After each round recompute the frontier. Stop when no Must-level gap remains (Should/Could gaps
   become recorded assumptions with an owner).
-- **Sharpen language as you go:** when a term is fuzzy or overloaded ("account" = Customer or User?)
-  propose one canonical term and record it in the FRD glossary immediately. Stress-test
-  relationships with concrete edge-case scenarios.
+- **Sharpen language as you go (domain modeling):** when a term is fuzzy or overloaded
+  ("account" = Customer or User?) propose one canonical term and record it in the FRD glossary
+  immediately; challenge every new term against the glossary so one thing keeps one name; qualify
+  generic nouns ("action", "status", "event") with the concept that owns them — bare only across
+  context boundaries; stress-test relationships with concrete edge-case scenarios. The glossary
+  holds vocabulary only, never implementation detail.
 
 ### 3. Challenge (devil's advocate)
 One round from questionnaire § H: contradictions, roles missing from flows or the matrix, risky

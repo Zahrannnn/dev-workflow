@@ -14,3 +14,4 @@ coding agent (Claude Code, Codex, Cursor, Gemini CLI, Copilot, OpenCode, ...) ca
 | `severity.md` | review / fix / rejudge / human review | Severity scale and review-loop rules |
 | `findings.md` | review / fix / rejudge / human review / finalize | The single findings file per WI |
 | `docs-policy.md` | all | Fixed vs variable docs, ADR rule, registers |
+| `communication.md` | every skill | Chat-output voice: answer first, no ceremony, payload verbatim |
